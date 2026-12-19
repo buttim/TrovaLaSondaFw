@@ -6,12 +6,12 @@
       "file": "rdzTrovaLaSonda.ino.bin"
     },
     "HL32": {
-      "version": "2.24",
+      "version": "2.25",
       "info": "Send sonde position if known upon connection",
       "file": "HELTEC/TrovaLaSondaFw.ino.bin"
     },
     "TL32": {
-      "version": "2.24",
+      "version": "2.25",
       "info": "Send sonde position if known upon connection",
       "file": "TTGO/TrovaLaSondaFw.ino.bin"
     }

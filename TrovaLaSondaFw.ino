@@ -10,6 +10,7 @@
 // #include <melody_factory.h>
 #include <esp_partition.h>
 #include <esp_ota_ops.h>
+#pragma GCC diagnostic warning "-Wall"
 #include "disp.h"
 #include "TrovaLaSondaFw.h"
 #include "radio.h"
@@ -20,7 +21,7 @@
 #include "dfm.h"
 #include "Ble.h"
 
-char version[] = "2.24";
+char version[] = "2.25";
 #if defined(ARDUINO_TTGO_LoRa32_V1)
 char platform[] = "TL32";
 #elif defined(WIFI_LoRa_32_V3)
@@ -38,6 +39,10 @@ Packet packet = {
   .alt = 0,
   .hVel = 0,
   .vVel = 0,
+  .bkTime = 0,
+  .bkStatus = 0, 
+  .cpuTemp = 0, 
+  .radioTemp = 0,
   .encrypted = false,
   .serial = "",
 };
@@ -111,7 +116,7 @@ void VBattInit() {
 bool isV32 = false;
 
 int getBattLevel(bool isV32) {
-  uint32_t raw;
+  uint32_t raw=0;
 
   if (ADC_CTRL_PIN != GPIO_NUM_NC) {
     digitalWrite(ADC_CTRL_PIN, isV32 ? HIGH : LOW);
@@ -251,7 +256,7 @@ void setup() {
 }
 
 void loop() {
-  static uint64_t tLastDisplay = 0, tLastBLELoop = 0;
+  static uint64_t tLastDisplay = 0;//, tLastBLELoop = 0;
 
   ////////////////////////////////////////////////////////
   // static bool oldClk=false;
@@ -306,6 +311,8 @@ void loop() {
       case MD_KeySwitch::KS_LONGPRESS:
         showSleeping();
         gotoSleep();
+        break;
+      default:
         break;
     }
 }

@@ -1,6 +1,7 @@
 //Portions from https://github.com/dbdexter-dev/sondedump/
 //under MIT license
 #include <Arduino.h>
+#pragma GCC diagnostic warning "-Wall"
 #include "TrovaLaSondaFw.h"
 #include "radio.h"
 #include "dfm.h"
@@ -100,12 +101,12 @@ static int hamming(uint8_t* data, int len) {
 static void processConf(uint8_t type, uint8_t* data) {
   static int serialNumberConfType = -1;
   static uint64_t raw_serial = 0;
-  bool valid = false;
+  //~ bool valid = false;
   uint32_t ch = data[0] << 16 | data[1] << 8 | data[2];
 
   for (int i = 0; i < 7 / 2; i++)
     if (data[i] != 0) {
-      valid = true;
+      //~ valid = true;
       break;
     }
   //if (!valid) return;
@@ -122,9 +123,9 @@ static void processConf(uint8_t type, uint8_t* data) {
     raw_serial |= (uint64_t)serial_shard << (16 * serial_idx);
     if ((ch & 0xF) == 0) {
       while (raw_serial && !(raw_serial & 0xFFFF)) raw_serial >>= 16;
-      snprintf(packet.serial, sizeof packet.serial - 1, "%08d", (int32_t)raw_serial);
+      snprintf(packet.serial, sizeof packet.serial - 1, "%08ld", (int32_t)raw_serial);
       packet.serial[sizeof packet.serial - 1] = '\0';
-      Serial.printf("\tSerial: %08d=============================\n", (int32_t)raw_serial);
+      Serial.printf("\tSerial: %08ld=============================\n", (int32_t)raw_serial);
       raw_serial = 0;
     }
   }
@@ -231,17 +232,17 @@ static bool processPacket(uint8_t buf[]) {
 
       uint8_t confType = conf[0] >> 4;
       Serial.printf("conf type: %1X, data: ", confType);
-      for (int i = 0; i < 7 / 2; i++) conf[i] = conf[2 * i + 1] & 0xF0 | conf[2 * i + 2] >> 4;
+      for (int i = 0; i < 7 / 2; i++) conf[i] = (conf[2 * i + 1] & 0xF0 ) | (conf[2 * i + 2] >> 4);
       // dump(conf, 7 / 2);
 
       uint8_t dat1Type = dat1[12] >> 4;
       //Serial.printf("dat1 type: %1X, data: ", dat1Type);
-      for (int i = 0; i < 13 / 2; i++) dat1[i] = dat1[2 * i] & 0xF0 | dat1[2 * i + 1] >> 4;
+      for (int i = 0; i < 13 / 2; i++) dat1[i] = (dat1[2 * i] & 0xF0) | (dat1[2 * i + 1] >> 4);
       //dump(dat1, 13 / 2);
 
       uint8_t dat2Type = dat2[12] >> 4;
       //Serial.printf("dat2 type: %1X, data: ", dat2Type);
-      for (int i = 0; i < 13 / 2; i++) dat2[i] = dat2[2 * i] & 0xF0 | dat2[2 * i + 1] >> 4;
+      for (int i = 0; i < 13 / 2; i++) dat2[i] = (dat2[2 * i] & 0xF0) | (dat2[2 * i + 1] >> 4);
       //dump(dat2, 13 / 2);
 
       processConf(confType, conf);

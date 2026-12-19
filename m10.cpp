@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#pragma GCC diagnostic warning "-Wall"
 #include "TrovaLaSondaFw.h"
 #include "radio.h"
 #include "m10.h"
@@ -92,7 +93,10 @@ static void m10_9f_serial(char *dst, const M10Frame_9f *frame) {
   const uint32_t serial_1 = frame->serial[0];
   const uint32_t serial_2 = frame->serial[3] | frame->serial[4] << 8;
 
-  sprintf(dst, "%03d-%d-%1d%04d", serial_0, serial_1, serial_2 >> 13, serial_2 & 0x1FFF);
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wformat-overflow"
+  sprintf(dst, "%03d-%d-%1d%04d", (int)serial_0, (int)serial_1, (int)(serial_2 >> 13), (int)(serial_2 & 0x1FFF));
+#pragma GCC diagnostic pop
 }
 
 static int m10_frame_correct(M10Frame_9f *frame) {

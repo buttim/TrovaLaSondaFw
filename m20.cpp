@@ -1,6 +1,7 @@
 //Portions from https://github.com/dbdexter-dev/sondedump/tree/master/sonde/dfm09
 //under MIT license
 #include <Arduino.h>
+#pragma GCC diagnostic warning "-Wall"
 #include "TrovaLaSondaFw.h"
 #include "radio.h"
 #include "m10.h"
@@ -50,7 +51,7 @@ static void decodeFrame(uint8_t* a) {
 
   packet.frame = a[0x15];
   //serial = f'{y}{m:02}-{ (s2&0x3)+2}-{(s2>>(2+13))&0x1}{ (s2>>2)&0x1FFF:04}'
-  snprintf(packet.serial, sizeof packet.serial, "%d%02d-%d-%d%04d", y, m, s2 & 0x3 + 2, (s2 >> (2 + 13)) & 0x1, (s2 >> 2) & 0x1FFF);
+  snprintf(packet.serial, sizeof packet.serial, "%d%02d-%d-%d%04d", y, m, (s2 & 0x3) + 2, (s2 >> (2 + 13)) & 0x1, (s2 >> 2) & 0x1FFF);
   packet.serial[sizeof packet.serial - 1] = '\0';
   packet.lat = (a[0x1C + 0] << 24 | a[0x1C + 1] << 16 | a[0x1C + 2] << 8 | a[0x1C + 3]) / 1e6;
   packet.lng = (a[0x20 + 0] << 24 | a[0x20 + 1] << 16 | a[0x20 + 2] << 8 | a[0x20 + 3]) / 1e6;

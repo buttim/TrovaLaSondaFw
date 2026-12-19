@@ -6,6 +6,7 @@
 #include <esp_mac.h>
 #include <esp_partition.h>
 #include <esp_ota_ops.h>
+#pragma GCC diagnostic warning "-Wall"
 #include "TrovaLaSondaFw.h"
 #include "Ble.h"
 #include "radio.h"
@@ -121,7 +122,7 @@ class CharacteristicCallbacks : public NimBLECharacteristicCallbacks {
       currentSonde = pVal[0];
       freq = pVal[1] + 256 * (pVal[2] + 256 * (pVal[3] + 256 * pVal[4]));
 
-      Serial.printf("TypeFreq: %d %d\n", currentSonde, freq);
+      Serial.printf("TypeFreq: %d %ld\n", currentSonde, freq);
       savePrefs();
       initRadio();
     } else if (pCharacteristic->getUUID().toString() == MUTE_UUID) {
@@ -203,7 +204,7 @@ void BLEInit() {
   createCharacteristic(pMainService, "Mute", MUTE_UUID, &pMuteChar, true, false);
   createCharacteristic(pMainService, "Version", VERSION_UUID, &pVersionChar, false, false);
 
-  const uint8_t buffer[] = { currentSonde, freq, freq >> 8, freq >> 16, freq >> 24 };
+  const uint8_t buffer[] = { (uint8_t)currentSonde, (uint8_t)freq, (uint8_t)(freq >> 8), (uint8_t)(freq >> 16), (uint8_t)(freq >> 24) };
   pTypeFreqChar->setValue(buffer, sizeof buffer);
   pMuteChar->setValue(mute);
   pVersionChar->setValue(String(platform) + "/" + String(version));

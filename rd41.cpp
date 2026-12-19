@@ -3,13 +3,13 @@
 #include <stddef.h>
 #include <math.h>
 #include <CRC.h>
+#pragma GCC diagnostic warning "-Wall"
 #include "TrovaLaSondaFw.h"
 #include "radio.h"
 #include "rs41.h"
 #include "rd41.h"
 
 static bool processPacket(uint8_t buf[]);
-static int processPartialPacket(uint8_t buf[]);
 
 Sonde rd41 = {
   .name = "RD41",

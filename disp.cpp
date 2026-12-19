@@ -1,5 +1,6 @@
 #include <SSD1306.h>
 #include <qrcode.h>
+#pragma GCC diagnostic warning "-Wall"
 #include "TrovaLaSondaFw.h"
 #include "disp.h"
 
